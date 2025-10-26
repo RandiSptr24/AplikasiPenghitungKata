@@ -1,5 +1,8 @@
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import java.util.Arrays;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 
 public class AplikasiPenghitungKata extends javax.swing.JFrame {
@@ -47,7 +50,10 @@ private void hitungOtomatis() {
     int jumlahKata = teks.split("\\s+").length;
 
     // Hitung kalimat
-    int jumlahKalimat = teks.split("[.!?]+").length;
+    int jumlahKalimat = (int) Arrays.stream(teks.split("[.!?]+"))
+                                .filter(s -> !s.trim().isEmpty())
+                                .count();
+
 
     // Hitung paragraf
     int jumlahParagraf = teks.split("(\\r?\\n){2,}").length;
@@ -243,19 +249,39 @@ private void hitungOtomatis() {
         return;
     }
 
-    int count = 0;
-    int index = teks.indexOf(cari);
-    while (index != -1) {
-        count++;
-        index = teks.indexOf(cari, index + cari.length());
-    }
+    Pattern pattern = Pattern.compile("\\b" + Pattern.quote(cari) + "\\b", Pattern.CASE_INSENSITIVE);
+Matcher matcher = pattern.matcher(teks);
+int count = 0;
+while (matcher.find()) count++;
+
 
     javax.swing.JOptionPane.showMessageDialog(this, 
         "Kata \"" + cari + "\" ditemukan sebanyak " + count + " kali.");
     }//GEN-LAST:event_btnCariActionPerformed
 
     private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
-        hitungOtomatis(); 
+        String teks = txtArea.getText().trim();
+
+    if (teks.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Teks masih kosong!");
+        return;
+    }
+
+    int jumlahKarakter = teks.length();
+    int jumlahKata = teks.split("\\s+").length;
+    int jumlahKalimat = (int) Arrays.stream(teks.split("[.!?]+"))
+                                    .filter(s -> !s.trim().isEmpty())
+                                    .count();
+    int jumlahParagraf = teks.split("(\\r?\\n){2,}").length;
+
+    // Popup menampilkan hasil
+    String hasil = "Hasil Perhitungan:\n" +
+                   "Kata: " + jumlahKata + "\n" +
+                   "Karakter: " + jumlahKarakter + "\n" +
+                   "Kalimat: " + jumlahKalimat + "\n" +
+                   "Paragraf: " + jumlahParagraf;
+
+    javax.swing.JOptionPane.showMessageDialog(this, hasil, "Hasil Hitung", javax.swing.JOptionPane.INFORMATION_MESSAGE);
     }//GEN-LAST:event_btnHitungActionPerformed
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
@@ -334,4 +360,4 @@ private void hitungOtomatis() {
     private javax.swing.JTextArea txtArea;
     private javax.swing.JTextField txtCari;
     // End of variables declaration//GEN-END:variables
-}
+}   
